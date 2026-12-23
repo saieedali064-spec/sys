@@ -414,5 +414,88 @@ async function usersBox(msg=''){
 $('#usr').onclick=()=>usersBox();
 document.addEventListener('click',async e=>{const u=e.target.dataset?.udel;if(u){await demoUsers.remove(u);usersBox()}});
 </script>
+<style>
+.sky{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;border:1px solid #2c3d66;margin:6px 0 18px;padding:18px 14px 110px;background:linear-gradient(#0a1230,#142653 55%,#2b4475)}
+.sky .legend{position:relative;display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;z-index:3}
+.sky .legend button{border-radius:99px;font-size:13px;padding:3px 12px;background:#ffffff14;border-color:#ffffff22}
+.sky .legend button.on{background:#f3d58c;color:#19140a}
+.sky .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;background:var(--k)}
+.stars{position:absolute;inset:0;z-index:-2;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 110px 90px,#fff9,transparent),radial-gradient(1.5px 1.5px at 190px 150px,#f3d58c,transparent);background-size:230px 190px;animation:twinkle 3.5s ease-in-out infinite alternate}
+.moon{position:absolute;top:58px;left:26px;width:54px;height:54px;border-radius:50%;box-shadow:-13px 9px 0 0 #f3d58c;transform:rotate(-12deg);opacity:.8;z-index:-1}
+.puff{position:absolute;z-index:-1;width:190px;height:44px;border-radius:99px;background:#ffffff0d;left:-220px;animation:drift 45s linear infinite}
+.puff::before{content:"";position:absolute;width:80px;height:80px;border-radius:50%;background:inherit;top:-34px;left:46px}
+.world{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:30px 22px;padding-top:14px}
+.rope{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cl{position:relative;cursor:pointer;animation:bob 5s ease-in-out infinite alternate,arrive .7s backwards;min-width:0}
+.cl:nth-of-type(even){margin-top:46px}
+.cl:focus-visible{outline:2px solid #f3d58c;border-radius:30px}
+.shape{position:relative;height:172px;transition:transform .25s}
+.cl:hover .shape{transform:scale(1.07)}
+.shape>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 14px #0007) drop-shadow(0 0 7px var(--k))}
+.info{position:absolute;inset:44px 24px 12px;text-align:center;color:#1b2440;line-height:1.45;font-size:12.5px;display:flex;flex-direction:column;justify-content:center}
+.info b{font-size:19px}.info span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{height:6px;border-radius:9px;background:#1b244022;margin:5px 14px 2px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--k);animation:fill 1.3s ease-out backwards}
+.tag{position:absolute;top:14px;right:50%;transform:translateX(50%);background:var(--k);color:#0d1430;font-weight:700;font-size:11px;border-radius:99px;padding:0 11px;white-space:nowrap;z-index:1}
+.hang{display:flex;flex-wrap:wrap;justify-content:center;gap:0 7px;margin-top:-8px}
+.load{display:flex;flex-direction:column;align-items:center;transform-origin:top center;animation:swing 3.2s ease-in-out infinite alternate}
+.load:nth-child(even){animation-delay:-1.6s}
+.load::before{content:"";width:2px;height:26px;background:#c9a569}
+.load button{direction:ltr;font-size:11px;line-height:1.35;border-radius:5px;padding:3px 7px;color:#fff;border:1px solid #ffffff55;background:repeating-linear-gradient(90deg,#0000 0 6px,#0002 6px 9px),var(--b,#b5563f)}
+.load small{display:block;font-size:10px;opacity:.9}
+.load.hot button{--b:#d63d35;animation:pulse 1.1s ease-in-out infinite}
+.sea{position:absolute;left:0;right:0;bottom:0;height:58px;pointer-events:none}
+.wave{position:absolute;bottom:0;left:0;width:200%;height:100%;animation:wave 9s linear infinite}
+.wave.b{opacity:.5;bottom:8px;animation-duration:14s;animation-direction:reverse}
+.ship{position:absolute;bottom:26px;width:110px;animation:sail 32s linear infinite}
+@keyframes bob{to{translate:0 -10px}}
+@keyframes arrive{from{opacity:0;scale:.5}}
+@keyframes swing{from{rotate:-5deg}to{rotate:5deg}}
+@keyframes twinkle{to{opacity:.35}}
+@keyframes drift{to{left:110%}}
+@keyframes wave{to{transform:translateX(-50%)}}
+@keyframes sail{from{left:105%}to{left:-130px}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #d63d3500,0 0 14px #ff6b5e}}
+@keyframes fill{from{width:0}}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@media(max-width:600px){.world{grid-template-columns:1fr 1fr;gap:26px 6px}.info{inset:42px 12px 10px;font-size:11px}.info b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.sky *{animation:none!important}.spark,.ship{display:none}}
+</style>
+<script>
+(()=>{
+const KC={'تحضير':'#f3d58c','مقدمة للمصرف':'#7cc0ff','قيد التدقيق':'#c7a6ff','منفذة':'#6fdca0','مرفوضة':'#ff8478'};
+const CLOUD='M45 160C15 162 2 138 8 118C-2 90 20 66 48 70C50 38 82 20 110 36C128 2 186 4 200 46C232 30 268 52 260 86C290 90 296 134 270 148C262 164 236 168 215 160Z';
+let stage='',ro;
+function cloud(t,i){
+ const st=t.status||ST[0],k=checks(t),p=Math.round(100*k.filter(x=>x.ok).length/k.length),inv=get('invoices',t.invoiceId),cs=tConts(t);
+ const sup=nm('suppliers',inv?.supplierId||cs[0]?.supplierId);
+ return`<div class="cl" tabindex="0" data-open="transfers:${esc(t.id)}" style="--k:${KC[st]};animation-delay:${-i*.7}s,${i*.08}s">
+ <div class="shape"><svg viewBox="0 0 290 170" preserveAspectRatio="none"><path d="${CLOUD}" fill="#f7f4ee"/></svg><div class="tag">${esc(st)}</div>
+ <div class="info"><b><bdi>${esc(t.code||'بدون تسلسل')}</bdi></b><span dir="ltr">${esc(sup)}</span><span>🧾 <bdi>${esc(inv?.number||'بدون فاتورة')}</bdi>${t.bank?' · 🏦 '+esc(t.bank):''}</span>${t.amount?`<span><bdi>${esc(t.amount+' '+(t.currency||''))}</bdi></span>`:''}<div class="meter"><i style="width:${p}%"></i></div><span>الأوراق ${p}% · ناقص ${k.filter(x=>!x.ok).length}</span></div></div>
+ <div class="hang">${cs.map(c=>{const live=c.statusDate&&c.status!=='وصلت'&&c.status!=='تم التخليص',d=live?days(c.statusDate):null;return`<div class="load ${live&&d<=7?'hot':''}"><button data-open="containers:${esc(c.id)}">${esc(c.number)}<small dir="rtl"><bdi>${esc(c.code)}</bdi>${d==null?'':' · <bdi>'+(d<0?'فات':d===0?'اليوم':d+' يوم')+'</bdi>'}</small></button></div>`}).join('')}</div></div>`}
+function rope(){
+ const w=$('.world');if(!w)return;
+ const pts=[...w.querySelectorAll('.cl')].map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+92]);
+ let d=pts.length?`M${pts[0]}`:'';
+ for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[x,y]=pts[i],sag=Math.abs(y-b)>120?30:58;d+=` C${a+(x-a)*.25},${b+sag} ${a+(x-a)*.75},${y+sag} ${x},${y}`}
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ w.querySelector('.rope').innerHTML=pts.length?`<path id="rp" d="${d}" fill="none" stroke="#8a6a35" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3d58c" stroke-width="3" stroke-dasharray="9 7" style="animation:flow 1.4s linear infinite"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#f3d58c"/>`).join('')}${calm?'':[0,1,2].map(i=>`<circle class="spark" r="5" fill="#fff" style="filter:drop-shadow(0 0 7px #f3d58c)"><animateMotion dur="${Math.max(9,pts.length*2)}s" begin="${-i*4}s" repeatCount="indefinite"><mpath href="#rp"/></animateMotion></circle>`).join('')}`:''}
+const wave=(c,f)=>`<svg class="wave ${c}" viewBox="0 0 1200 60" preserveAspectRatio="none"><path fill="${f}" d="M0 30Q75 8 150 30T300 30T450 30T600 30T750 30T900 30T1050 30T1200 30V60H0Z"/></svg>`;
+function sky(){
+ let el=$('.sky');if(!el){el=document.createElement('section');el.className='sky';$('#gres').after(el)}
+ const list_=all('transfers').sort((a,b)=>(a.code||'').localeCompare(b.code||'','en',{numeric:true}));
+ const shown=list_.filter(t=>!stage||(t.status||ST[0])===stage);
+ el.innerHTML=`<div class="stars"></div><div class="moon"></div><div class="puff" style="top:120px"></div><div class="puff" style="top:52%;animation-delay:-20s;scale:.7"></div><div class="puff" style="top:78%;animation-delay:-33s"></div>
+ <div class="legend"><button data-stage="" class="${stage?'':'on'}">كل الحوالات ${list_.length}</button>${ST.map(s=>`<button data-stage="${s}" class="${stage===s?'on':''}" style="--k:${KC[s]}"><i></i>${s} ${list_.filter(t=>(t.status||ST[0])===s).length}</button>`).join('')}</div>
+ <div class="world"><svg class="rope" aria-hidden="true"></svg>${shown.map(cloud).join('')}</div>${shown.length?'':'<p class="mut">ماكو حوالات بهاي المرحلة.</p>'}
+ <div class="sea"><svg class="ship" viewBox="0 0 110 50"><path d="M4 30h102l-14 18H18z" fill="#e0b654"/><path d="M20 16h18v14H20zM40 16h18v14H40zM60 22h18v8H60z" fill="#b5563f"/><path d="M84 8h12v22H84z" fill="#f7f4ee"/></svg>${wave('b','#4d7fc4')}${wave('','#1d3f73')}</div>`;
+ rope();ro?.disconnect();ro=new ResizeObserver(rope);ro.observe(el.querySelector('.world'))}
+const base=home;
+home=function(){base();sky()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){stage=b.dataset.stage;sky()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.cl'))e.target.click()});
+if(tab==='home'&&$('#gres'))sky();
+})();
+</script>
 </body>
 </html>
